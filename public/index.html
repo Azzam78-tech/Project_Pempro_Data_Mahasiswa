@@ -121,7 +121,7 @@ function go(t){
 }
 
 function viewData(v){
-  v.innerHTML=`<h2>Daftar mahasiswa</h2><div class="alat"><input id="q" placeholder="Cari NIM atau nama" aria-label="Cari NIM atau nama"><select id="g" aria-label="Filter grade"><option value="">Semua grade</option>${[..."ABCDE"].map(x=>`<option value="${x}">Grade ${x}</option>`).join("")}</select></div><p id="sum" class="ringkas"></p><div id="list"></div>`;
+  v.innerHTML=`<h2>Daftar mahasiswa</h2><div class="alat"><input id="q" name="cari_data" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Cari NIM atau nama" aria-label="Cari NIM atau nama"><select id="g" aria-label="Filter grade"><option value="">Semua grade</option>${[..."ABCDE"].map(x=>`<option value="${x}">Grade ${x}</option>`).join("")}</select></div><p id="sum" class="ringkas"></p><div id="list"></div>`;
   $("#q").oninput=list;$("#g").onchange=list;list();
 }
 async function list(){
@@ -136,7 +136,7 @@ async function list(){
 }
 function baris(m,i){
   const act=buka&&buka.nim===m.nim
-    ?`<input id="pw" type="password" placeholder="Kata sandi ${esc(m.nama)}" onkeydown="if(event.key==='Enter')lanjut(${i})" style="max-width:230px;font-size:14px"><button class="tl${buka.mode==="hapus"?" bad":""}" onclick="lanjut(${i})">${buka.mode==="hapus"?"Hapus":"Lanjut edit"}</button><button class="tl" onclick="buka=null;list()">Batal</button><span id="pesanpw" class="gagal"></span>`
+    ?`<input type="text" name="username" value="${esc(m.nim)}" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Kata sandi ${esc(m.nama)}" onkeydown="if(event.key==='Enter')lanjut(${i})" style="max-width:230px;font-size:14px"><button class="tl${buka.mode==="hapus"?" bad":""}" onclick="lanjut(${i})">${buka.mode==="hapus"?"Hapus":"Lanjut edit"}</button><button class="tl" onclick="buka=null;list()">Batal</button><span id="pesanpw" class="gagal"></span>`
     :`<button class="tl" onclick="bukaPanel(${i},'edit')">Edit</button><button class="tl bad" onclick="bukaPanel(${i},'hapus')">Hapus</button>`;
   return `<div class="baris"><span class="cap g-${m.grade}" title="Grade ${m.grade}">${m.grade}</span>
   <div class="ident"><b>${esc(m.nama)}</b><small>NIM ${esc(m.nim)}</small><div class="aksi">${act}</div></div>
@@ -160,10 +160,10 @@ async function lanjut(i){
 function viewForm(v){
   const m=editMhs;
   v.innerHTML=`<h2>${m?"Edit data "+esc(m.nama):"Tambah mahasiswa"}</h2><div class="lembar">
-  <div><label for="nim">NIM</label><input id="nim" value="${m?esc(m.nim):""}" ${m?"disabled":""}></div>
-  <div><label for="nama">Nama lengkap</label><input id="nama" value="${m?esc(m.nama):""}"></div>
+  <div><label for="nim">NIM</label><input id="nim" autocomplete="off" value="${m?esc(m.nim):""}" ${m?"disabled":""}></div>
+  <div><label for="nama">Nama lengkap</label><input id="nama" autocomplete="off" value="${m?esc(m.nama):""}"></div>
   <div class="tiga">${MK.map((k,i)=>`<div><label for="n${i}">Nilai ${k}</label><input id="n${i}" inputmode="decimal" value="${m?m.nilai[k]:""}" placeholder="0 sampai 100"></div>`).join("")}</div>
-  ${m?"":`<div class="lebar"><label for="sandi">Kata sandi untuk mengakses data ini nanti</label><input id="sandi" type="password" autocomplete="new-password"><p class="catatan" style="margin:6px 0 0">Minimal 6 karakter. Simpan baik-baik: tanpa kata sandi ini, data tidak bisa diedit atau dihapus.</p></div>`}
+  ${m?"":`<div class="lebar"><label for="sandi">Kata sandi untuk mengedit data ini nanti</label><input id="sandi" type="password" autocomplete="new-password"><p class="catatan" style="margin:6px 0 0">Minimal 6 karakter. Simpan baik-baik: tanpa kata sandi ini, data tidak bisa diedit atau dihapus.</p></div>`}
   </div><div id="msg" role="alert"></div><div class="tombol"><button class="simpan" onclick="simpan()">Simpan</button><button class="tl" onclick="editMhs=null;go('data')">Batal</button></div>`;
   const ids=["nim","nama",...MK.map((k,i)=>"n"+i),...(m?[]:["sandi"])];
   ids.forEach((id,i)=>$("#"+id).addEventListener("keydown",e=>{
