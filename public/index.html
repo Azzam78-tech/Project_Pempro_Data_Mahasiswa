@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buku nilai mahasiswa</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -68,6 +71,7 @@ select option{color:#16233B;background:#fff}
 .simpan{border:0;background:var(--tinta);color:var(--kertas);padding:12px 28px;font-weight:700;cursor:pointer}
 .kosong{padding:48px 0;color:var(--pudar);max-width:46ch}
 .kosong b{display:block;color:var(--tinta);font-size:20px;margin-bottom:4px}
+body.terkunci nav{display:none}
 @media (max-width:760px){
  .app{grid-template-columns:1fr}
  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--garis);padding:20px 16px 10px;gap:10px}
@@ -94,28 +98,53 @@ select option{color:#16233B;background:#fff}
 <button data-t="form" onclick="editMhs=null;go('form')">Tambah mahasiswa</button>
 <button data-t="ipk" onclick="go('ipk')">Ranking IPK</button>
 <button data-t="stat" onclick="go('stat')">Statistik</button>
+<button id="keluar" onclick="keluar()" hidden>Keluar</button>
 </nav>
 </aside>
 <main id="view"></main>
 </div>
 <script>
 const MK=["Algoritma","Basis Data","CyberSecurity"];
-let cache=[],editMhs=null,delNim=null;
+let cache=[],editMhs=null,delNim=null,sandi="";
+try{sandi=sessionStorage.getItem("sandi")||""}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const f=n=>Number(n).toFixed(2).replace(".",",");
 const fi=n=>String(n).replace(".",",");
 
 async function api(url,method="GET",body){
-  const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+  const r=await fetch(url,{method,headers:{"Content-Type":"application/json","X-Kata-Sandi":sandi},body:body&&JSON.stringify(body)});
   const j=await r.json();
-  if(!r.ok)throw new Error(j.pesan||"Terjadi kesalahan");
+  if(!r.ok){
+    const er=new Error(j.pesan||"Terjadi kesalahan");er.code=r.status;
+    if(r.status===401){const salah=!!sandi;sandi="";try{sessionStorage.removeItem("sandi")}catch(e){}masuk(salah?"Kata sandi salah.":"")}
+    throw er;
+  }
   return j;
+}
+function masuk(pesan){
+  document.body.classList.add("terkunci");
+  $("#view").innerHTML=`<h2>Masuk</h2><p class="catatan">Masukkan kata sandi untuk melihat dan mengubah data mahasiswa.</p><div class="lembar"><div class="lebar"><label for="sandi">Kata sandi</label><input id="sandi" type="password" autocomplete="current-password"></div></div><div id="msg" role="alert">${pesan||""}</div><div class="tombol"><button class="simpan" onclick="coba()">Masuk</button></div>`;
+  $("#sandi").addEventListener("keydown",e=>{if(e.key==="Enter")coba()});
+  $("#sandi").focus();
+}
+async function coba(){
+  sandi=$("#sandi").value;
+  try{
+    await api("/api/mahasiswa?q=zzzz-tidak-ada");
+    try{sessionStorage.setItem("sandi",sandi)}catch(e){}
+    document.body.classList.remove("terkunci");go("data");
+  }catch(e){}
+}
+function keluar(){
+  sandi="";try{sessionStorage.removeItem("sandi")}catch(e){}
+  $("#keluar").hidden=true;masuk("");
 }
 const kosong=(a,b)=>`<div class="kosong"><b>${a}</b>${b}</div>`;
 
 function go(t){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  $("#keluar").hidden=!sandi;
   ({data:viewData,form:viewForm,ipk:viewIpk,stat:viewStat})[t]($("#view"));
 }
 
@@ -131,7 +160,7 @@ async function list(){
     $("#list").innerHTML=cache.length
       ?`<div class="baris kepala"><span></span><span>Mahasiswa</span><div class="skor">${MK.map(k=>`<span>${k}</span>`).join("")}</div><span>IPK</span></div>`+cache.map(baris).join("")
       :(s.total?kosong("Tidak ada yang cocok","Coba kata kunci lain atau pilih semua grade."):kosong("Belum ada mahasiswa","Pilih Tambah mahasiswa di menu untuk memasukkan yang pertama."));
-  }catch(e){$("#list").innerHTML=kosong("Server tidak menjawab","Pastikan server berjalan dan database sudah terhubung, lalu muat ulang halaman.")}
+  }catch(e){if(e.code===401)return;$("#list").innerHTML=kosong("Server tidak menjawab","Pastikan server berjalan dan database sudah terhubung, lalu muat ulang halaman.")}
 }
 function baris(m,i){
   const act=delNim===m.nim
@@ -171,7 +200,7 @@ async function simpan(){
     if(editMhs)await api("/api/mahasiswa?nim="+encodeURIComponent(editMhs.nim),"PUT",body);
     else await api("/api/mahasiswa","POST",body);
     editMhs=null;go("data");
-  }catch(e){$("#msg").textContent=e.message}
+  }catch(e){if(e.code!==401)$("#msg").textContent=e.message}
 }
 
 async function viewIpk(v){

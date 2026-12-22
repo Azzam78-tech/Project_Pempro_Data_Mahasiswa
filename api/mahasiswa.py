@@ -1,5 +1,6 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
+import hmac
 import json
 import os
 import urllib.request
@@ -11,6 +12,7 @@ BOBOT = {"A": 4, "B": 3, "C": 2, "D": 1, "E": 0}
 KUNCI = "data_mahasiswa"
 REDIS_URL = os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL")
 REDIS_TOKEN = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+KATA_SANDI = os.environ.get("KATA_SANDI", "")
 FOLDER_PROYEK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE_LOKAL = os.path.join(FOLDER_PROYEK, "data.json")
 
@@ -154,7 +156,16 @@ class handler(BaseHTTPRequestHandler):
         except ValueError:
             return None
 
+    def izin(self):
+        if not KATA_SANDI:
+            return True
+        kirim = self.headers.get("X-Kata-Sandi", "")
+        return hmac.compare_digest(kirim.encode("utf-8"), KATA_SANDI.encode("utf-8"))
+
     def proses(self, fungsi):
+        if not self.izin():
+            self.kirim(401, {"pesan": "Kata sandi salah."})
+            return
         try:
             fungsi(parse_qs(urlparse(self.path).query))
         except Exception:
