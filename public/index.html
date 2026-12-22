@@ -7,9 +7,6 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
 :root{--kertas:#EDF0F3;--tinta:#16233B;--pudar:#5D6B82;--garis:#C5CED9;--cap:#1F4E8C;--gagal:#B3361F;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--kertas:#101722;--tinta:#E3E9F1;--pudar:#8D9BB0;--garis:#2A3647;--cap:#7FB0F0;--gagal:#F08A74;color-scheme:dark}}
@@ -34,7 +31,7 @@ input:focus,select:focus{border-bottom-color:var(--cap);outline:0}
 select option{color:#16233B;background:#fff}
 .ringkas{color:var(--pudar);margin:0 0 20px}
 .ringkas b{color:var(--tinta)}
-.baris{display:grid;grid-template-columns:64px minmax(150px,1.3fr) 2.4fr 100px;gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--garis)}
+.baris{display:grid;grid-template-columns:64px minmax(150px,1fr) 3fr 100px;gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--garis)}
 .kepala{padding:6px 0;border-bottom:2px solid var(--tinta);color:var(--pudar);font-size:13px}
 .cap{display:grid;place-items:center;width:52px;height:52px;border:3px double currentColor;border-radius:6px;font-size:28px;font-weight:900;font-stretch:125%;line-height:1;color:var(--cap);transform:rotate(-6deg)}
 .cap.g-D,.cap.g-E{color:var(--gagal)}
@@ -43,8 +40,8 @@ select option{color:#16233B;background:#fff}
 .aksi{margin-top:6px;font-size:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .tl{border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tl.bad{color:var(--gagal)}
-.skor{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.n small{display:none;color:var(--pudar);font-size:12px}
+.skor{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px}
+.n small{display:block;color:var(--pudar);font-size:12px;line-height:1.25;min-height:30px}
 .n b{font-size:18px;font-weight:600}
 .bar{height:3px;background:var(--garis);margin-top:4px}
 .bar i{display:block;height:100%;width:var(--w);background:var(--tinta)}
@@ -55,23 +52,23 @@ select option{color:#16233B;background:#fff}
 .ipkbar .bar{height:8px}
 .cap.kecil{width:40px;height:40px;font-size:21px;border-width:2px}
 .catatan{color:var(--pudar);font-size:14px;margin:0 0 14px;max-width:62ch}
-.stat{display:grid;grid-template-columns:150px 1fr;gap:6px 24px;padding:20px 0;border-bottom:1px solid var(--garis)}
+.stat{display:grid;grid-template-columns:230px 1fr;gap:6px 24px;padding:20px 0;border-bottom:1px solid var(--garis)}
 .stat b{font-size:18px}
 .rentang{position:relative;height:12px;background:var(--garis);margin-top:8px}
 .rentang i{position:absolute;top:0;bottom:0;background:var(--cap)}
 .rentang u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--tinta)}
 .skala{display:flex;justify-content:space-between;color:var(--pudar);font-size:12px;margin-top:4px}
 .stat p{grid-column:2;margin:2px 0 0;color:var(--pudar);font-size:14px}
-.lembar{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;max-width:640px}
+.lembar{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;max-width:760px}
 .lembar label{display:block;font-size:13px;color:var(--pudar)}
 .lembar .lebar{grid-column:1/-1}
-.tiga{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.tiga{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 28px}
 #msg{min-height:24px;margin:18px 0 6px;color:var(--gagal);font-weight:500}
 .tombol{display:flex;gap:20px;align-items:center}
 .simpan{border:0;background:var(--tinta);color:var(--kertas);padding:12px 28px;font-weight:700;cursor:pointer}
 .kosong{padding:48px 0;color:var(--pudar);max-width:46ch}
 .kosong b{display:block;color:var(--tinta);font-size:20px;margin-bottom:4px}
-body.terkunci nav{display:none}
+.gagal{color:var(--gagal);font-size:13px}
 @media (max-width:760px){
  .app{grid-template-columns:1fr}
  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--garis);padding:20px 16px 10px;gap:10px}
@@ -80,7 +77,7 @@ body.terkunci nav{display:none}
  nav button{white-space:nowrap}
  .kepala{display:none}
  .baris{grid-template-columns:56px 1fr auto}
- .skor{grid-column:1/-1}.n small{display:block}
+ .skor{grid-column:1/-1;grid-template-columns:repeat(2,1fr)}
  .rk{grid-template-columns:36px 1fr auto}.rk .ipkbar{grid-column:1/-1}
  .alat{flex-direction:column;gap:8px}.alat select{width:100%}
  .lembar{grid-template-columns:1fr}.tiga{grid-template-columns:1fr}
@@ -92,59 +89,34 @@ body.terkunci nav{display:none}
 <div class="app">
 <aside class="rail">
 <h1>Buku nilai</h1>
-<p>Nilai tiga mata kuliah beserta grade dan IPK tiap mahasiswa.</p>
+<p>Nilai delapan mata kuliah beserta grade dan IPK tiap mahasiswa.</p>
 <nav>
 <button data-t="data" onclick="go('data')">Daftar mahasiswa</button>
 <button data-t="form" onclick="editMhs=null;go('form')">Tambah mahasiswa</button>
 <button data-t="ipk" onclick="go('ipk')">Ranking IPK</button>
 <button data-t="stat" onclick="go('stat')">Statistik</button>
-<button id="keluar" onclick="keluar()" hidden>Keluar</button>
 </nav>
 </aside>
 <main id="view"></main>
 </div>
 <script>
-const MK=["Algoritma","Basis Data","CyberSecurity"];
-let cache=[],editMhs=null,delNim=null,sandi="";
-try{sandi=sessionStorage.getItem("sandi")||""}catch(e){}
+const MK=["Algoritma Pemrograman","Pengenalan Pemrograman","Statistika","Kalkulus","Agama","Pancasila","Studi Kebantenan","Teknologi dan Transformasi Digital"];
+let cache=[],editMhs=null,buka=null,kunci="";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const f=n=>Number(n).toFixed(2).replace(".",",");
 const fi=n=>String(n).replace(".",",");
 
 async function api(url,method="GET",body){
-  const r=await fetch(url,{method,headers:{"Content-Type":"application/json","X-Kata-Sandi":sandi},body:body&&JSON.stringify(body)});
+  const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
   const j=await r.json();
-  if(!r.ok){
-    const er=new Error(j.pesan||"Terjadi kesalahan");er.code=r.status;
-    if(r.status===401){const salah=!!sandi;sandi="";try{sessionStorage.removeItem("sandi")}catch(e){}masuk(salah?"Kata sandi salah.":"")}
-    throw er;
-  }
+  if(!r.ok)throw new Error(j.pesan||"Terjadi kesalahan");
   return j;
-}
-function masuk(pesan){
-  document.body.classList.add("terkunci");
-  $("#view").innerHTML=`<h2>Masuk</h2><p class="catatan">Masukkan kata sandi untuk melihat dan mengubah data mahasiswa.</p><div class="lembar"><div class="lebar"><label for="sandi">Kata sandi</label><input id="sandi" type="password" autocomplete="current-password"></div></div><div id="msg" role="alert">${pesan||""}</div><div class="tombol"><button class="simpan" onclick="coba()">Masuk</button></div>`;
-  $("#sandi").addEventListener("keydown",e=>{if(e.key==="Enter")coba()});
-  $("#sandi").focus();
-}
-async function coba(){
-  sandi=$("#sandi").value;
-  try{
-    await api("/api/mahasiswa?q=zzzz-tidak-ada");
-    try{sessionStorage.setItem("sandi",sandi)}catch(e){}
-    document.body.classList.remove("terkunci");go("data");
-  }catch(e){}
-}
-function keluar(){
-  sandi="";try{sessionStorage.removeItem("sandi")}catch(e){}
-  $("#keluar").hidden=true;masuk("");
 }
 const kosong=(a,b)=>`<div class="kosong"><b>${a}</b>${b}</div>`;
 
 function go(t){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  $("#keluar").hidden=!sandi;
   ({data:viewData,form:viewForm,ipk:viewIpk,stat:viewStat})[t]($("#view"));
 }
 
@@ -158,23 +130,31 @@ async function list(){
     cache=h.daftar;const s=h.ringkasan;
     $("#sum").innerHTML=s.total?`${s.total} mahasiswa tercatat. Rata-rata kelas <b>${f(s.rata_kelas)}</b>, tertinggi <b>${esc(s.tertinggi.nama)}</b> dengan ${f(s.tertinggi.rata)}.`:"";
     $("#list").innerHTML=cache.length
-      ?`<div class="baris kepala"><span></span><span>Mahasiswa</span><div class="skor">${MK.map(k=>`<span>${k}</span>`).join("")}</div><span>IPK</span></div>`+cache.map(baris).join("")
+      ?`<div class="baris kepala"><span></span><span>Mahasiswa</span><span>Nilai per mata kuliah</span><span>IPK</span></div>`+cache.map(baris).join("")
       :(s.total?kosong("Tidak ada yang cocok","Coba kata kunci lain atau pilih semua grade."):kosong("Belum ada mahasiswa","Pilih Tambah mahasiswa di menu untuk memasukkan yang pertama."));
-  }catch(e){if(e.code===401)return;$("#list").innerHTML=kosong("Server tidak menjawab","Pastikan server berjalan dan database sudah terhubung, lalu muat ulang halaman.")}
+  }catch(e){$("#list").innerHTML=kosong("Server tidak menjawab","Pastikan server berjalan dan database sudah terhubung, lalu muat ulang halaman.")}
 }
 function baris(m,i){
-  const act=delNim===m.nim
-    ?`<span>Hapus ${esc(m.nama)}?</span><button class="tl bad" onclick="hapus(${i})">Ya, hapus</button><button class="tl" onclick="delNim=null;list()">Batal</button>`
-    :`<button class="tl" onclick="edit(${i})">Edit</button><button class="tl bad" onclick="delNim=cache[${i}].nim;list()">Hapus</button>`;
+  const act=buka&&buka.nim===m.nim
+    ?`<input id="pw" type="password" placeholder="Kata sandi ${esc(m.nama)}" onkeydown="if(event.key==='Enter')lanjut(${i})" style="max-width:230px;font-size:14px"><button class="tl${buka.mode==="hapus"?" bad":""}" onclick="lanjut(${i})">${buka.mode==="hapus"?"Hapus":"Lanjut edit"}</button><button class="tl" onclick="buka=null;list()">Batal</button><span id="pesanpw" class="gagal"></span>`
+    :`<button class="tl" onclick="bukaPanel(${i},'edit')">Edit</button><button class="tl bad" onclick="bukaPanel(${i},'hapus')">Hapus</button>`;
   return `<div class="baris"><span class="cap g-${m.grade}" title="Grade ${m.grade}">${m.grade}</span>
   <div class="ident"><b>${esc(m.nama)}</b><small>NIM ${esc(m.nim)}</small><div class="aksi">${act}</div></div>
-  <div class="skor">${MK.map(k=>`<div class="n"><small>${k}</small><b>${fi(m.nilai[k])}</b><div class="bar"><i style="--w:${m.nilai[k]}%"></i></div></div>`).join("")}</div>
+  <div class="skor">${MK.map(k=>`<div class="n"><small>${k}</small><b>${fi(m.nilai[k]??"-")}</b><div class="bar"><i style="--w:${m.nilai[k]??0}%"></i></div></div>`).join("")}</div>
   <div class="ipk"><b>${f(m.ipk)}</b><small>rata-rata ${f(m.rata)}</small></div></div>`;
 }
-function edit(i){editMhs=cache[i];go("form")}
-async function hapus(i){
-  await api("/api/mahasiswa?nim="+encodeURIComponent(cache[i].nim),"DELETE");
-  delNim=null;list();
+function bukaPanel(i,mode){buka={nim:cache[i].nim,mode};list().then(()=>{const p=$("#pw");if(p)p.focus()})}
+async function lanjut(i){
+  const m=cache[i],pw=$("#pw").value,mode=buka.mode;
+  try{
+    if(mode==="edit"){
+      await api("/api/mahasiswa?aksi=cek&nim="+encodeURIComponent(m.nim),"POST",{sandi:pw});
+      kunci=pw;editMhs=m;buka=null;go("form");
+    }else{
+      await api("/api/mahasiswa?nim="+encodeURIComponent(m.nim),"DELETE",{sandi:pw});
+      buka=null;list();
+    }
+  }catch(e){$("#pesanpw").textContent=e.message}
 }
 
 function viewForm(v){
@@ -183,8 +163,9 @@ function viewForm(v){
   <div><label for="nim">NIM</label><input id="nim" value="${m?esc(m.nim):""}" ${m?"disabled":""}></div>
   <div><label for="nama">Nama lengkap</label><input id="nama" value="${m?esc(m.nama):""}"></div>
   <div class="tiga">${MK.map((k,i)=>`<div><label for="n${i}">Nilai ${k}</label><input id="n${i}" inputmode="decimal" value="${m?m.nilai[k]:""}" placeholder="0 sampai 100"></div>`).join("")}</div>
+  ${m?"":`<div class="lebar"><label for="sandi">Kata sandi untuk mengakses data ini nanti</label><input id="sandi" type="password" autocomplete="new-password"><p class="catatan" style="margin:6px 0 0">Minimal 6 karakter. Simpan baik-baik: tanpa kata sandi ini, data tidak bisa diedit atau dihapus.</p></div>`}
   </div><div id="msg" role="alert"></div><div class="tombol"><button class="simpan" onclick="simpan()">Simpan</button><button class="tl" onclick="editMhs=null;go('data')">Batal</button></div>`;
-  const ids=["nim","nama",...MK.map((k,i)=>"n"+i)];
+  const ids=["nim","nama",...MK.map((k,i)=>"n"+i),...(m?[]:["sandi"])];
   ids.forEach((id,i)=>$("#"+id).addEventListener("keydown",e=>{
     if(e.key!=="Enter")return;
     e.preventDefault();
@@ -195,12 +176,12 @@ function viewForm(v){
 async function simpan(){
   const nilai={};
   MK.forEach((k,i)=>{const t=$("#n"+i).value.trim().replace(",",".");nilai[k]=(t===""||isNaN(+t))?t:+t});
-  const body={nim:$("#nim").value.trim(),nama:$("#nama").value.trim(),nilai};
+  const body={nim:$("#nim").value.trim(),nama:$("#nama").value.trim(),nilai,sandi:editMhs?kunci:$("#sandi").value};
   try{
     if(editMhs)await api("/api/mahasiswa?nim="+encodeURIComponent(editMhs.nim),"PUT",body);
     else await api("/api/mahasiswa","POST",body);
-    editMhs=null;go("data");
-  }catch(e){if(e.code!==401)$("#msg").textContent=e.message}
+    editMhs=null;kunci="";go("data");
+  }catch(e){$("#msg").textContent=e.message}
 }
 
 async function viewIpk(v){

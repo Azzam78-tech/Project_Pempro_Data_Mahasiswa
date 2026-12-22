@@ -1,11 +1,15 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
+import hashlib
 import hmac
 import json
 import os
+import secrets
 import urllib.request
 
-MATA_KULIAH = ("Algoritma", "Basis Data", "CyberSecurity")
+MATA_KULIAH = ("Algoritma Pemrograman", "Pengenalan Pemrograman", "Statistika",
+                "Kalkulus", "Agama", "Pancasila", "Studi Kebantenan",
+                "Teknologi dan Transformasi Digital")
 BOBOT = {"A": 4, "B": 3, "C": 2, "D": 1, "E": 0}
 
 # Penyimpanan: Upstash Redis di Vercel, atau file data.json saat dijalankan lokal
@@ -67,6 +71,25 @@ def hitung_ipk(nilai):
     return total / len(nilai)
 
 
+def buat_hash(sandi, garam=None):
+    garam = garam or secrets.token_hex(16)
+    h = hashlib.pbkdf2_hmac("sha256", sandi.encode("utf-8"),
+                            bytes.fromhex(garam), 100000).hex()
+    return garam, h
+
+
+def boleh_ubah(mhs, sandi):
+    """Benar jika sandi milik mahasiswa itu, atau sandi admin (KATA_SANDI)."""
+    if not isinstance(sandi, str) or sandi == "":
+        return False
+    if KATA_SANDI and hmac.compare_digest(sandi.encode("utf-8"), KATA_SANDI.encode("utf-8")):
+        return True
+    if "hash" not in mhs:
+        return False
+    _, h = buat_hash(sandi, mhs["garam"])
+    return hmac.compare_digest(h, mhs["hash"])
+
+
 def lengkap(m):
     rata = sum(m["nilai"].values()) / len(m["nilai"])
     return {"nim": m["nim"], "nama": m["nama"], "nilai": m["nilai"],
@@ -100,6 +123,10 @@ def validasi(data, body, baru):
         n = nilai.get(mk)
         if isinstance(n, bool) or not isinstance(n, (int, float)) or not 0 <= n <= 100:
             return f"Nilai {mk} harus angka 0-100."
+    if baru:
+        sandi = body.get("sandi", "")
+        if not isinstance(sandi, str) or len(sandi) < 6:
+            return "Kata sandi minimal 6 karakter."
     return None
 
 
@@ -132,7 +159,9 @@ def statistik(data):
     if len(data) == 0:
         return hasil
     for mk in MATA_KULIAH:
-        daftar = [m["nilai"][mk] for m in data]
+        daftar = [m["nilai"][mk] for m in data if mk in m["nilai"]]
+        if not daftar:
+            continue
         hasil.append({"mk": mk, "rata": sum(daftar) / len(daftar),
                       "max": max(daftar), "min": min(daftar)})
     return hasil
@@ -156,16 +185,7 @@ class handler(BaseHTTPRequestHandler):
         except ValueError:
             return None
 
-    def izin(self):
-        if not KATA_SANDI:
-            return True
-        kirim = self.headers.get("X-Kata-Sandi", "")
-        return hmac.compare_digest(kirim.encode("utf-8"), KATA_SANDI.encode("utf-8"))
-
     def proses(self, fungsi):
-        if not self.izin():
-            self.kirim(401, {"pesan": "Kata sandi salah."})
-            return
         try:
             fungsi(parse_qs(urlparse(self.path).query))
         except Exception:
@@ -179,7 +199,8 @@ class handler(BaseHTTPRequestHandler):
         self.proses(self.ambil)
 
     def do_POST(self):
-        self.proses(self.tambah)
+        aksi = parse_qs(urlparse(self.path).query).get("aksi", [""])[0]
+        self.proses(self.cek if aksi == "cek" else self.tambah)
 
     def do_PUT(self):
         self.proses(self.ubah)
@@ -199,6 +220,18 @@ class handler(BaseHTTPRequestHandler):
             grade = p.get("grade", [""])[0].strip().upper()
             self.kirim(200, daftar_mahasiswa(data, q, grade))
 
+    def cek(self, p):
+        data = muat_data()
+        idx = cari_index(data, p.get("nim", [""])[0])
+        if idx == -1:
+            self.kirim(404, {"pesan": "Data tidak ditemukan."})
+            return
+        body = self.baca_body()
+        if not boleh_ubah(data[idx], body.get("sandi") if isinstance(body, dict) else None):
+            self.kirim(403, {"pesan": "Kata sandi salah."})
+            return
+        self.kirim(200, {"pesan": "ok"})
+
     def tambah(self, p):
         data = muat_data()
         body = self.baca_body()
@@ -206,8 +239,9 @@ class handler(BaseHTTPRequestHandler):
         if pesan:
             self.kirim(400, {"pesan": pesan})
             return
+        garam, h = buat_hash(body["sandi"])
         mhs = {"nim": str(body["nim"]).strip(), "nama": str(body["nama"]).strip(),
-               "nilai": bersihkan_nilai(body["nilai"])}
+               "nilai": bersihkan_nilai(body["nilai"]), "garam": garam, "hash": h}
         data.append(mhs)
         simpan_data(data)
         self.kirim(201, lengkap(mhs))
@@ -219,6 +253,9 @@ class handler(BaseHTTPRequestHandler):
             self.kirim(404, {"pesan": "Data tidak ditemukan."})
             return
         body = self.baca_body()
+        if not boleh_ubah(data[idx], body.get("sandi") if isinstance(body, dict) else None):
+            self.kirim(403, {"pesan": "Kata sandi salah."})
+            return
         pesan = validasi(data, body, False)
         if pesan:
             self.kirim(400, {"pesan": pesan})
@@ -233,6 +270,10 @@ class handler(BaseHTTPRequestHandler):
         idx = cari_index(data, p.get("nim", [""])[0])
         if idx == -1:
             self.kirim(404, {"pesan": "Data tidak ditemukan."})
+            return
+        body = self.baca_body()
+        if not boleh_ubah(data[idx], body.get("sandi") if isinstance(body, dict) else None):
+            self.kirim(403, {"pesan": "Kata sandi salah."})
             return
         data.pop(idx)
         simpan_data(data)
